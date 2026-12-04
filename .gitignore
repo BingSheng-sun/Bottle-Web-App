@@ -5,3 +5,4 @@ __pycache__/
 AGENTS.md
 docs/
 PROJECT_LOG.md
+tools/__pycache__

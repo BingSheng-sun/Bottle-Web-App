@@ -7,10 +7,22 @@
 
     <body>
         <h1>Todo List</h1>
-        <ul>
-            % for task in tasks:
-              <li>{{task}}</li>
-            % end
-        </ul>
+        <table border="1">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Task</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                % for row in rows:
+                <tr>
+                    <td>{{row[0]}}</td>
+                    <td>{{row[1]}}</td>
+                </tr>
+                % end
+            </tbody>
+        </table>
     </body>
 </html>
