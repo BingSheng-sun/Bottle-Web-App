@@ -14,7 +14,7 @@ def todo_list():
             "理解 HTML 渲染应用",
             "To do list",
             ]
-    return template('./template/todo.html', tasks=tasks)
+    return template('./templates/todo.html', tasks=tasks)
 
 if __name__ == '__main__':
     app.run(host='localhost', port=8080, debug=True, reloader=True)
