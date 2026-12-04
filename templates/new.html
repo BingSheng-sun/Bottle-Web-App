@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="UTF-8">
+        <title>New Todo</title>
+    </head>
+
+    <body>
+        <h1>Add a new task</h1>
+
+        <form action="/new" method="POST">
+            <label for="task">Task:</label>
+            <input
+                    id="task"
+                    type="text"
+                    name="task"
+                    maxlength="100"
+                    required
+            >
+            <button type="submit">Save</button>
+        </form>
+
+        <p><a href="/todo">Back to todo list</a></p>
+    </body>
+</html>
