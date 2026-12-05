@@ -3,11 +3,12 @@
     <head>
         <meta charset="UTF-8">
         <title>Todo</title>
+        <link rel="stylesheet" href="/todo/static/todo.css">
     </head>
 
     <body>
         <h1>Todo List</h1>
-        <a href="/new">Add a new task</a>
+        <a href="/todo/new">Add a new task</a>
         <table border="1">
             <thead>
                 <tr>
@@ -22,7 +23,7 @@
                 <tr>
                     <td>{{row[0]}}</td>
                     <td>{{row[1]}}</td>
-                    <td><a href="/edit/{{row[0]}}">Edit</a></td>
+                    <td><a href="/todo/edit/{{row[0]}}">Edit</a></td>
                 </tr>
                 % end
             </tbody>
