@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="UTF-8">
+        <title>Edit Todo</title>
+    </head>
+
+    <body>
+        <h1>Edit task {{no}}</h1>
+
+        <form action="/edit/{{no}}" method="POST">
+            <label for="task">Task:</label>
+            <input
+                    id="task"
+                    type="text"
+                    name="task"
+                    value="{{task}}"
+                    maxlength="100"
+                    required
+            >
+
+            <label for="status">Status:</label>
+            <select id="status" name="status">
+                % if status == 1:
+                    <option value="open" selected>Open</option>
+                    <option value="closed">Closed</option>
+                % else:
+                    <option value="open">Open</option>
+                    <option value="closed" selected>Closed</option>
+                % end
+            </select>
+
+            <button type="submit">Save</button>
+        </form>
+
+        <p><a href="/todo">Back to todo list</a></p>
+    </body>
+</html>
