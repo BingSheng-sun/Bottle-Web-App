@@ -1,11 +1,13 @@
 import sqlite3
-from bottle import Bottle, redirect, request, response, static_file, template
+from bottle import Bottle, redirect, request, response, static_file, template, abort
 from datetime import datetime, timezone
+from users_app import get_current_user
 
 
 todo_app = Bottle()
 
 
+# TODO list page
 @todo_app.route('/')
 def todo_list():
     connection = sqlite3.connect("todo.db")
@@ -26,9 +28,17 @@ def todo_list():
             completed_rows=completed_rows,
             )
 
+# only the admin user can add a new task
 @todo_app.route("/admin/new", method='POST')
 @todo_app.route("/admin/new", method='GET')
 def new_item():
+    user = get_current_user()
+    if user is None:
+        return redirect("/user/login")
+
+    if user[2] != "admin":
+        return abort(404, "This page are not exist")
+
     if request.method == "POST":
         new_task = request.forms.get('task', '').strip()
         now = datetime.now(timezone.utc).isoformat(timespec="seconds")
@@ -48,7 +58,65 @@ def new_item():
 
     return template('./templates/new.html')
 
+# when a custumer user (or the admin user) want a new article,
+# he/she can suggest a new task
+@todo_app.route("/new", method="GET")
+def new_entry():
+    user = get_current_user()
 
+    if user is None:
+        return redirect("/user/login")
+
+    if user[2] == "admin":
+        return redirect("/todo/admin/new")
+    else:
+        return template("./templates/suggestion.html")
+    
+# add a suggestion
+@todo_app.route("/suggestions", method="POST")
+def submit_suggestion():
+    user = get_current_user()
+
+    if user is None:
+        return redirect("/user/login")
+
+    content = request.forms.get("content", "").strip()
+
+    if not content:
+        return "Suggestion cannot be empty"
+
+    created_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+    connection = sqlite3.connect("todo.db")
+
+    row = connection.execute(
+            "SELECT id FROM suggestions WHERE user_id = ? AND content = ? AND status = 'pending'",
+            (user[0], content,),
+            ).fetchone()
+
+    if row is None:
+        connection.execute(
+                "INSERT INTO suggestions (user_id, content, created_at) VALUES (?, ?, ?)",
+                (user[0], content, created_at),
+                )
+
+        connection.commit()
+        connection.close()
+
+        return redirect("/todo/suggestions/thanks", code=303)
+    else:
+        connection.close()
+        return f"The same suggestion (id: {row[0]}) already exist"
+
+
+
+# thank you, my friend
+@todo_app.route("/suggestions/thanks", method="GET")
+def suggestion_thanks():
+    return "Suggestion submitted"
+
+
+# only admin user can edit task
 @todo_app.route("/admin/edit/<no:int>", method="POST")
 @todo_app.route("/admin/edit/<no:int>", method="GET")
 def edit_item(no):
@@ -60,8 +128,8 @@ def edit_item(no):
         new_status = request.forms.get("status", "")
         if new_status == "open":
             new_status = 1
-        elif new_status == "closed":
-            new_status = 0
+        elif new_status == "closed": new_status = 0
+
         else:
             return "Invalid status"
 
@@ -113,6 +181,7 @@ def edit_item(no):
     )
 
 
+# return the static file should be use
 @todo_app.route('/static/<filepath:path>')
 def serve_static(filepath):
     return static_file(
@@ -121,6 +190,7 @@ def serve_static(filepath):
     )
 
 
+# return the todo json metadata
 @todo_app.route("/json/<no:int>")
 def json_item(no):
     connection = sqlite3.connect("todo.db")
@@ -140,6 +210,7 @@ def json_item(no):
         "status": row[2],
     }
 
+# only the admin user can delete tasks
 @todo_app.route("/admin/delete/<no:int>", method="POST")
 def delete_todo(no):
     connection = sqlite3.connect("todo.db")
@@ -159,7 +230,8 @@ def delete_todo(no):
 
     return redirect("/todo/")
 
-
+# todo error 404
+# but I think this message should be put in the home.py, maybe
 @todo_app.error(404)
 def error404(error):
     return "Sorry, this page does not exist"

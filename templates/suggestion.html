@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="UTF-8">
+        <title>Sugges a new task</title>
+    </head>
+
+    <body>
+        <h1>Suggest a new task</h1>
+
+        <form action="/todo/suggestions" method="POST">
+            <label for="content">Your suggestion:</label>
+            <textarea id="content" name="content" required></textarea>
+            <button type="submit">Send suggestion</button>
+        </form>
+
+        <a href="/todo">Back to todo list</a>
+    </body>
+</html>
