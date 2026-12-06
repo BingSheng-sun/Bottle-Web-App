@@ -4,7 +4,7 @@ connection = sqlite3.connect("todo.db")
 
 connection.execute(
         """
-        CREATE TABLE todo(
+        CREATE TABLE IF NOT EXISTS todo(
             id INTEGER PRIMARY KEY,
             task TEXT NOT NULL,
             status INTEGER NOT NULL
@@ -12,16 +12,17 @@ connection.execute(
         """
 )
 
-tasks = [
-        ("学习 Bottle 路由", 1),
-        ("理解 SimpleTemplate", 1),
-        ("接入 SQLite", 0),
-        ("添加新任务表单", 0),
-]
-
-connection.executemany(
-        "INSERT INTO todo (task, status) VALUES (?, ?)",
-        tasks,
+connection.execute(
+        """
+        CREATE TABLE IF NOT EXISTS suggestions(
+            id INTEGER PRIMARY KEY,
+            user_id INTEGER NOT NULL,
+            content TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'pending'
+                CHECK (status IN ('pending', 'accepted', 'rejected'))
+        )
+        """
         )
 
 connection.commit()

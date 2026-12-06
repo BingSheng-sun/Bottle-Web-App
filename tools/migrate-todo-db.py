@@ -27,6 +27,19 @@ if "deleted_at" not in columns:
             "ALTER TABLE todo ADD COLUMN deleted_at TEXT"
             )
 
+connection.execute(
+        """
+        CREATE TABLE IF NOT EXISTS suggestions(
+            id INTEGER PRIMARY KEY,
+            user_id INTEGER NOT NULL,
+            content TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'pending'
+                CHECK (status IN ('pending', 'accepted', 'rejected'))
+        )
+        """
+        )
+
 connection.commit()
 connection.close()
 
