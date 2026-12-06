@@ -22,6 +22,11 @@ if "article_url" not in columns:
             "ALTER TABLE todo ADD COLUMN article_url TEXT"
             )
 
+if "deleted_at" not in columns:
+    connection.execute(
+            "ALTER TABLE todo ADD COLUMN deleted_at TEXT"
+            )
+
 connection.commit()
 connection.close()
 

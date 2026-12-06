@@ -8,7 +8,7 @@
 
     <body>
         <h1>Todo List</h1>
-        <a href="/todo/new">Add a new task</a>
+        <a href="/todo/admin/new">Add a new task</a>
         <table border="1">
             <thead>
                 <tr>
@@ -25,9 +25,9 @@
                 <tr>
                     <td>{{row[0]}}</td>
                     <td>{{row[1]}}</td>
-                    <td><a href="/todo/edit/{{row[0]}}">Edit</a></td>
+                    <td><a href="/todo/admin/edit/{{row[0]}}">Edit</a></td>
                     <td>
-                        <form action="/todo/delete/{{row[0]}}" method="POST">
+                        <form action="/todo/admin/delete/{{row[0]}}" method="POST">
                             <button type="submit">Delete</button>
                         </form>
                     </td>
@@ -54,9 +54,9 @@
                 <tr>
                     <td>{{row[0]}}</td>
                     <td>{{row[1]}}</td>
-                    <td><a href="/todo/edit/{{row[0]}}">Edit</a></td>
+                    <td><a href="/todo/admin/edit/{{row[0]}}">Edit</a></td>
                     <td>
-                        <form action="/todo/delete/{{row[0]}}" method="POST">
+                        <form action="/todo/admin/delete/{{row[0]}}" method="POST">
                             <button type="submit">Delete</button>
                         </form>
                     </td>

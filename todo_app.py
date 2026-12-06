@@ -11,11 +11,11 @@ def todo_list():
     connection = sqlite3.connect("todo.db")
 
     pending_rows = connection.execute(
-            "SELECT id, task, created_at FROM todo WHERE status = 1 ORDER BY id"
+            "SELECT id, task, created_at FROM todo WHERE status = 1 AND deleted_at IS NULL ORDER BY id"
             ).fetchall()
 
     completed_rows = connection.execute(
-            "SELECT id, task, completed_at FROM todo WHERE status = 0 ORDER BY id DESC"
+            "SELECT id, task, completed_at FROM todo WHERE status = 0 AND deleted_at is NULL ORDER BY id DESC"
             ).fetchall()
 
     connection.close()
@@ -26,8 +26,8 @@ def todo_list():
             completed_rows=completed_rows,
             )
 
-@todo_app.route("/new", method='POST')
-@todo_app.route("/new", method='GET')
+@todo_app.route("/admin/new", method='POST')
+@todo_app.route("/admin/new", method='GET')
 def new_item():
     if request.method == "POST":
         new_task = request.forms.get('task', '').strip()
@@ -49,8 +49,8 @@ def new_item():
     return template('./templates/new.html')
 
 
-@todo_app.route("/edit/<no:int>", method="POST")
-@todo_app.route("/edit/<no:int>", method="GET")
+@todo_app.route("/admin/edit/<no:int>", method="POST")
+@todo_app.route("/admin/edit/<no:int>", method="GET")
 def edit_item(no):
     if request.method == "POST":
         new_task = request.forms.get("task", "").strip()
@@ -125,7 +125,7 @@ def serve_static(filepath):
 def json_item(no):
     connection = sqlite3.connect("todo.db")
     row = connection.execute(
-        "SELECT id, task, status FROM todo WHERE id = ?",
+        "SELECT id, task, status FROM todo WHERE id = ? AND deleted_at IS NULL",
         (no,),
     ).fetchone()
     connection.close()
@@ -140,13 +140,14 @@ def json_item(no):
         "status": row[2],
     }
 
-@todo_app.route("/delete/<no:int>", method="POST")
+@todo_app.route("/admin/delete/<no:int>", method="POST")
 def delete_todo(no):
     connection = sqlite3.connect("todo.db")
+    now = datetime.now(timezone.utc).isoformat(timespec = "seconds")
 
     cursor = connection.execute(
-            "DELETE FROM todo WHERE id = ?",
-            (no,),
+            "UPDATE todo SET deleted_at = ? WHERE id = ?",
+            (now, no,),
             )
 
     connection.commit()
@@ -156,7 +157,7 @@ def delete_todo(no):
         response.status = 404
         return {"error": "Task not found"}
 
-    return redirect("/todo")
+    return redirect("/todo/")
 
 
 @todo_app.error(404)
