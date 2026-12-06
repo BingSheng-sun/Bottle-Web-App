@@ -1,4 +1,4 @@
-from bottle import Bottle, template, request, redirect
+from bottle import Bottle, template, request, redirect, response
 
 import sqlite3
 
@@ -6,7 +6,12 @@ from datetime import datetime, timezone
 
 from auth_utils import hash_password, verify_password
 
+import os
+
 users_app = Bottle()
+
+# 测试代码
+COOKIE_SECRET = os.environ["TODO_COOKIE_SECRET"]
 
 @users_app.route("/login", method="POST")
 @users_app.route("/login", method="GET")
@@ -35,9 +40,51 @@ def login():
         if not verify_password(password, row[1]):
             return "Invalid username or password"
 
-        return f"Login success: user_id={row[0]}, role={row[2]}"
+        response.set_cookie(
+                "user_id",
+                str(row[0]),
+                secret=COOKIE_SECRET,
+                httponly=True,
+                path="/",
+                )
+
+        return redirect("/user/me")
 
     return template("./templates/login.html")
+
+def get_current_user():
+    user_id = request.get_cookie(
+            "user_id",
+            secret=COOKIE_SECRET,
+            )
+
+    if user_id is None:
+        return None
+
+    connection = sqlite3.connect("users.db")
+    row = connection.execute(
+            "SELECT id, username, role FROM users WHERE id = ?",
+            (user_id,),
+            ).fetchone()
+    connection.close()
+
+    if row is None:
+        return None
+
+    return row
+
+@users_app.route("/me", method="GET")
+def me():
+    user = get_current_user()
+
+    if user is None:
+        return "Not logged in"
+
+    return f"""
+    Current user id: {user[0]}
+    Username: {user[1]}
+    User_role: {user[2]}
+    """
 
 @users_app.route("/register", method="GET")
 @users_app.route("/register", method="POST")
