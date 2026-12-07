@@ -48,7 +48,7 @@ def login():
                 path="/",
                 )
 
-        return redirect("/user/me")
+        return redirect("/todo/")
 
     return template("./templates/login.html")
 

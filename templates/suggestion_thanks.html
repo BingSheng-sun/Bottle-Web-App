@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="UTF-8">
+        <title>Thanks</title>
+    </head>
+
+    <body>
+        <h1>Pending Suggestions</h1>
+        <table border="1">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>User_ID</th>
+                    <th>Content</th>
+                    <th>Created_at</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                % for row in rows:
+                <tr>
+                    <td>{{row[0]}}</td>
+                    <td>{{row[1]}}</td>
+                    <td>{{row[2]}}</td>
+                    <td>{{row[3]}}</td>
+                </tr>
+                % end
+            </tbody>
+        </table>
+    </body>
+</html>

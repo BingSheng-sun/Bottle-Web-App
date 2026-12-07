@@ -14,8 +14,12 @@
                 <tr>
                     <th>ID</th>
                     <th>Task</th>
-                    <th>Edit</th>
-                    <th>Delete</th>
+
+                    % if is_admin:
+                        <th>Edit</th>
+                        <th>Delete</th>
+                    % end
+
                     <th>Created</th>
                 </tr>
             </thead>
@@ -25,12 +29,14 @@
                 <tr>
                     <td>{{row[0]}}</td>
                     <td>{{row[1]}}</td>
-                    <td><a href="/todo/admin/edit/{{row[0]}}">Edit</a></td>
-                    <td>
-                        <form action="/todo/admin/delete/{{row[0]}}" method="POST">
-                            <button type="submit">Delete</button>
-                        </form>
-                    </td>
+                    % if is_admin:
+                        <td><a href="/todo/admin/edit/{{row[0]}}">Edit</a></td>
+                        <td>
+                            <form action="/todo/admin/delete/{{row[0]}}" method="POST">
+                                <button type="submit">Delete</button>
+                            </form>
+                        </td>
+                    % end
                     <td>{{row[2]}}</td>
                 </tr>
                 % end
@@ -43,8 +49,10 @@
                 <tr>
                     <th>ID</th>
                     <th>Task</th>
-                    <th>Edit</th>
-                    <th>Delete</th>
+                    % if is_admin:
+                        <th>Edit</th>
+                        <th>Delete</th>
+                    % end
                     <th>Completed</th>
                 </tr>
             </thead>
@@ -54,12 +62,14 @@
                 <tr>
                     <td>{{row[0]}}</td>
                     <td>{{row[1]}}</td>
-                    <td><a href="/todo/admin/edit/{{row[0]}}">Edit</a></td>
-                    <td>
-                        <form action="/todo/admin/delete/{{row[0]}}" method="POST">
-                            <button type="submit">Delete</button>
-                        </form>
-                    </td>
+                    % if is_admin:
+                        <td><a href="/todo/admin/edit/{{row[0]}}">Edit</a></td>
+                        <td>
+                            <form action="/todo/admin/delete/{{row[0]}}" method="POST">
+                                <button type="submit">Delete</button>
+                            </form>
+                        </td>
+                    % end
                     <td>{{row[2]}}</td>
                 </tr>
                 % end

@@ -14,6 +14,9 @@
             <button type="submit">Send suggestion</button>
         </form>
 
+        % if user[2] == "admin":
+            <a href="/todo/admin/new">Welcom to add a new task, admin.</a>
+        % end
         <a href="/todo">Back to todo list</a>
     </body>
 </html>

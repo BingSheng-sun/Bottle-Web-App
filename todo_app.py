@@ -10,6 +10,9 @@ todo_app = Bottle()
 # TODO list page
 @todo_app.route('/')
 def todo_list():
+    user = get_current_user()
+    is_admin = user is not None and user[2] == "admin"
+
     connection = sqlite3.connect("todo.db")
 
     pending_rows = connection.execute(
@@ -26,6 +29,7 @@ def todo_list():
             './templates/todo.html',
             pending_rows=pending_rows,
             completed_rows=completed_rows,
+            is_admin=is_admin
             )
 
 # only the admin user can add a new task
@@ -67,10 +71,8 @@ def new_entry():
     if user is None:
         return redirect("/user/login")
 
-    if user[2] == "admin":
-        return redirect("/todo/admin/new")
     else:
-        return template("./templates/suggestion.html")
+        return template("./templates/suggestion.html", user=user)
     
 # add a suggestion
 @todo_app.route("/suggestions", method="POST")
@@ -111,8 +113,21 @@ def submit_suggestion():
 
 
 # thank you, my friend
+# maybe I should add the interface for admin to check the suggestions
 @todo_app.route("/suggestions/thanks", method="GET")
 def suggestion_thanks():
+    user = get_current_user()
+
+    is_admin = user is not None and user[2] == "admin"
+    if is_admin:
+        connection = sqlite3.connect("todo.db")
+
+        rows = connection.execute(
+                "SELECT id, user_id, content, created_at FROM suggestions WHERE status == 'pending' ORDER BY id"
+                ).fetchall()
+
+        return template("./templates/suggestion_thanks.html", rows=rows)
+
     return "Suggestion submitted"
 
 
@@ -120,6 +135,11 @@ def suggestion_thanks():
 @todo_app.route("/admin/edit/<no:int>", method="POST")
 @todo_app.route("/admin/edit/<no:int>", method="GET")
 def edit_item(no):
+    user = get_current_user()
+
+    if user is None or user[2] != "admin":
+        return abort(404, "Sorry, this page doesn't exist")
+
     if request.method == "POST":
         new_task = request.forms.get("task", "").strip()
         if not new_task:
@@ -213,6 +233,11 @@ def json_item(no):
 # only the admin user can delete tasks
 @todo_app.route("/admin/delete/<no:int>", method="POST")
 def delete_todo(no):
+    user = get_current_user()
+
+    if user is None or user[2] != "admin":
+        return abort(404)
+
     connection = sqlite3.connect("todo.db")
     now = datetime.now(timezone.utc).isoformat(timespec = "seconds")
 
