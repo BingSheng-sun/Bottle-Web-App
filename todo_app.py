@@ -24,13 +24,41 @@ def todo_list():
             "SELECT id, task, completed_at FROM todo WHERE status = 0 AND deleted_at is NULL ORDER BY id DESC"
             ).fetchall()
 
+    recent_rows = connection.execute(
+            "SELECT id, task, completed_at, article_url FROM todo WHERE status = 0 AND deleted_at is NULL AND completed_at IS NOT NULL ORDER BY completed_at DESC LIMIT 3"
+            ).fetchall()
+
+    history_rows = connection.execute(
+            """
+            SELECT id, task, completed_at, article_url
+            FROM todo
+            WHERE status = 0
+              AND completed_at IS NOT NULL
+              AND article_url IS NOT NULL
+              AND id NOT IN(
+                SELECT id
+                FROM todo
+                WHERE status = 0
+                  AND completed_at IS NOT NULL
+                  AND deleted_at IS NULL
+                ORDER BY completed_at DESC
+                LIMIT 3
+              )
+              AND deleted_at IS NULL
+            ORDER BY RANDOM()
+            LIMIT 5
+            """
+            ).fetchall()
+
     connection.close()
 
     return template(
             './templates/todo.html',
             pending_rows=pending_rows,
             completed_rows=completed_rows,
-            is_admin=is_admin
+            is_admin=is_admin,
+            recent_rows=recent_rows,
+            history_rows=history_rows,
             )
 
 # add a new task or accepted a new task also need to insert something

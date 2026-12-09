@@ -76,6 +76,35 @@
             </tbody>
         </table>
 
+        % if not is_admin:
+        <h1>Recently Completed</h1>
+        <ul>
+            % for row in recent_rows:
+            <li>
+                {{row[1]}};
+                <span>{{row[2]}}</span>
+                % if row[3]:
+                    <a href="{{row[3]}}">Read article</a>
+                % end
+            </li>
+            % end
+        </ul>
+
+        <h1>Historical Articles</h1>
+        <ul>
+            % for row in history_rows:
+            <li>
+                {{row[1]}};
+                <span>{{row[2]}}</span>
+                % if row[3]:
+                    <a href="{{row[3]}}">Read article</a>
+                % end
+            </li>
+            % end
+        </ul>
+
+        % end
+
         % if is_admin:
             <a href="/todo/suggestions/thanks">Handdle the suggestions.</a>
         % end
