@@ -48,9 +48,15 @@ def login():
                 path="/",
                 )
 
-        return redirect("/todo/")
+        return redirect("/user/me")
 
     return template("./templates/login.html")
+
+# logout you account
+@users_app.route("/logout", method="GET")
+def logout():
+    response.delete_cookie("user_id", path="/")
+    return redirect("/user/login")
 
 def get_current_user():
     user_id = request.get_cookie(
@@ -80,11 +86,23 @@ def me():
     if user is None:
         return "Not logged in"
 
-    return f"""
-    Current user id: {user[0]}
-    Username: {user[1]}
-    User_role: {user[2]}
-    """
+    connection = sqlite3.connect("todo.db")
+    suggestions = connection.execute(
+            """
+            SELECT content, status, feedback, created_at
+            FROM suggestions
+            WHERE user_id = ?
+            ORDER BY id DESC
+            """,
+            (user[0],),
+            ).fetchall()
+    connection.close()
+
+    return template(
+            "./templates/user_me.html",
+            user=user,
+            suggestions=suggestions,
+            )
 
 @users_app.route("/register", method="GET")
 @users_app.route("/register", method="POST")

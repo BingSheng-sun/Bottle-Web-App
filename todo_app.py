@@ -159,11 +159,15 @@ def suggestion_thanks():
         connection = sqlite3.connect("todo.db")
 
         rows = connection.execute(
-                "SELECT id, user_id, content, created_at FROM suggestions WHERE status == 'pending' ORDER BY id"
+                "SELECT id, user_id, content, created_at, feedback FROM suggestions WHERE status == 'pending' ORDER BY id"
                 ).fetchall()
+        history_rows = connection.execute(
+                "SELECT id, user_id, content, status, created_at, feedback FROM suggestions WHERE status != 'pending' ORDER BY id"
+                ).fetchall()
+
         connection.close()
 
-        return template("./templates/suggestion_thanks.html", rows=rows)
+        return template("./templates/suggestion_thanks.html", rows=rows, history_rows=history_rows)
 
     return "Suggestion submitted"
 

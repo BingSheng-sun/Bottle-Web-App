@@ -14,6 +14,7 @@
                     <th>User_ID</th>
                     <th>Content</th>
                     <th>Created_at</th>
+                    <th>Feedback</th>
                     <th>Action</th>
                 </tr>
             </thead>
@@ -25,9 +26,37 @@
                     <td>{{row[1]}}</td>
                     <td>{{row[2]}}</td>
                     <td>{{row[3]}}</td>
+                    <td>{{row[4] or "NULL"}}</td>
                     <td>
                         <a href="/todo/suggestions/handle/{{row[0]}}" >Handle</a>
                     </td>
+                </tr>
+                % end
+            </tbody>
+        </table>
+
+        <h1>Handled Suggestions</h1>
+        <table border="1">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>User_ID</th>
+                    <th>Content</th>
+                    <th>Status</th>
+                    <th>Created_at</th>
+                    <th>Feedback</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                % for row in history_rows:
+                <tr>
+                    <td>{{row[0]}}</td>
+                    <td>{{row[1]}}</td>
+                    <td>{{row[2]}}</td>
+                    <td>{{row[3]}}</td>
+                    <td>{{row[4]}}</td>
+                    <td>{{row[5] or "NULL"}}</td>
                 </tr>
                 % end
             </tbody>
