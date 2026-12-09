@@ -40,6 +40,16 @@ connection.execute(
         """
         )
 
+suggestion_columns = {
+        row[1]
+        for row in connection.execute("PRAGMA table_info(suggestions)")
+        }
+
+if "feedback" not in suggestion_columns:
+    connection.execute(
+            "ALTER TABLE suggestions ADD COLUMN feedback TEXT"
+            )
+
 connection.commit()
 connection.close()
 

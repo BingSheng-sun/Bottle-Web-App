@@ -14,6 +14,7 @@
                     <th>User_ID</th>
                     <th>Content</th>
                     <th>Created_at</th>
+                    <th>Action</th>
                 </tr>
             </thead>
 
@@ -24,6 +25,9 @@
                     <td>{{row[1]}}</td>
                     <td>{{row[2]}}</td>
                     <td>{{row[3]}}</td>
+                    <td>
+                        <a href="/todo/suggestions/handle/{{row[0]}}" >Handle</a>
+                    </td>
                 </tr>
                 % end
             </tbody>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="UTF-8">
+        <title>Handle</title>
+    </head>
+
+    <body>
+        <h1>Handle: {{no}}</h1>
+
+        <form action="/todo/suggestions/handle/{{no}}" method="POST">
+            <label for="content">Content:</label>
+            <input
+                    id="content"
+                    type="text"
+                    name="content"
+                    value="{{content}}"
+                    maxlength="30"
+                    required
+                    >
+            <label for="feedback">Feedback:</label>
+            <input
+                    id="feedback"
+                    type="text"
+                    name="feedback"
+                    value=""
+                    maxlength="100"
+                    >
+            <label for="status">Status:</label>
+            <select id="status" name="status">
+                <option value="pending">Pending</option>
+                <option value="accepted">Accepted</option>
+                <option value="rejected">Rejected</option>
+            </select>
+
+            <button type="submit">Save</button>
+        </form>
+    </body>
+</html>

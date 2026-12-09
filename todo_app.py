@@ -2,6 +2,7 @@ import sqlite3
 from bottle import Bottle, redirect, request, response, static_file, template, abort
 from datetime import datetime, timezone
 from users_app import get_current_user
+from tools.beijing_time import get_period_start
 
 
 todo_app = Bottle()
@@ -32,6 +33,14 @@ def todo_list():
             is_admin=is_admin
             )
 
+# add a new task or accepted a new task also need to insert something
+def insert_task(connection, task):
+    created_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    connection.execute(
+        "INSERT INTO todo (task, status, created_at) VALUES (?, ?, ?)",
+        (task, 1, created_at),
+    )
+
 # only the admin user can add a new task
 @todo_app.route("/admin/new", method='POST')
 @todo_app.route("/admin/new", method='GET')
@@ -45,16 +54,14 @@ def new_item():
 
     if request.method == "POST":
         new_task = request.forms.get('task', '').strip()
-        now = datetime.now(timezone.utc).isoformat(timespec="seconds")
 
         if not new_task:
             return "Task cannot be empty"
 
         connection = sqlite3.connect("todo.db")
-        connection.execute(
-            "INSERT INTO todo (task, status, created_at) VALUES (?, ?, ?)",
-            (new_task, 1, now),
-        )
+
+        insert_task(connection, new_task)
+
         connection.commit()
         connection.close()
 
@@ -87,28 +94,57 @@ def submit_suggestion():
     if not content:
         return "Suggestion cannot be empty"
 
-    created_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    now = datetime.now(timezone.utc)
+    created_at = now.isoformat(timespec="seconds")
+    period_start = get_period_start(now)
+    period_start_utc = period_start.astimezone(timezone.utc).isoformat(timespec="seconds")
 
     connection = sqlite3.connect("todo.db")
 
-    row = connection.execute(
-            "SELECT id FROM suggestions WHERE user_id = ? AND content = ? AND status = 'pending'",
-            (user[0], content,),
+    connection.execute("BEGIN IMMEDIATE")
+
+    # check the same suggestion aren't exists
+    duplicate = connection.execute(
+            """
+            SELECT id, user_id
+            FROM suggestions
+            WHERE content = ?
+            LIMIT 1
+            """,
+            (content,),
             ).fetchone()
 
-    if row is None:
-        connection.execute(
-                "INSERT INTO suggestions (user_id, content, created_at) VALUES (?, ?, ?)",
-                (user[0], content, created_at),
-                )
-
-        connection.commit()
+    if duplicate is not None:
+        connection.rollback()
         connection.close()
+        if duplicate[1] == user[0]:
+            return "You have already suggested"
+        return "This suggestion already exists"
 
-        return redirect("/todo/suggestions/thanks", code=303)
-    else:
+    submitted = connection.execute(
+            """
+            SELECT id
+            FROM suggestions
+            WHERE user_id = ? AND created_at >= ?
+            LIMIT 1
+            """,
+            (user[0], period_start_utc),
+            ).fetchone()
+
+    if submitted is not None:
+        connection.rollback()
         connection.close()
-        return f"The same suggestion (id: {row[0]}) already exist"
+        return "You can submit one suggestion only in one day. Please wait until 10:00 Beijing time."
+
+    connection.execute(
+            "INSERT INTO suggestions (user_id, content, created_at) VALUES (?, ?, ?)",
+            (user[0], content, created_at),
+            )
+
+    connection.commit()
+    connection.close()
+
+    return redirect("/todo/suggestions/thanks", code=303)
 
 
 
@@ -125,10 +161,67 @@ def suggestion_thanks():
         rows = connection.execute(
                 "SELECT id, user_id, content, created_at FROM suggestions WHERE status == 'pending' ORDER BY id"
                 ).fetchall()
+        connection.close()
 
         return template("./templates/suggestion_thanks.html", rows=rows)
 
     return "Suggestion submitted"
+
+# admin can handle the suggestions
+@todo_app.route("/suggestions/handle/<no:int>", method="GET")
+@todo_app.route("/suggestions/handle/<no:int>", method="POST")
+def handle_suggestion(no):
+    user = get_current_user()
+
+    if user is None or user[2] != "admin":
+        return abort(404, "Sorry, this page doesn't exist")
+
+    connection = sqlite3.connect("todo.db")
+    suggestion = connection.execute(
+            "SELECT content, status FROM suggestions WHERE id = ?",
+            (no,),
+            ).fetchone()
+
+    if suggestion is None:
+        connection.close()
+        return "This suggestion are not exist"
+
+    if request.method == "POST":
+        new_task = request.forms.get("content", "").strip()
+        if not new_task:
+            connection.close()
+            return "Content shouldn't be empty"
+
+        new_status = request.forms.get("status", "")
+        if new_status not in ("pending", "accepted", "rejected"):
+            connection.close()
+            return "Invalid status"
+
+        feedback = request.forms.get("feedback", "").strip()
+
+        cursor = connection.execute(
+                "UPDATE suggestions SET status = ?, feedback= ? WHERE id = ? AND status='pending'",
+                (new_status, feedback, no,),
+                )
+        if cursor.rowcount == 0:
+            connection.close()
+            return "Suggestion has already been handled"
+
+        if new_status == "accepted":
+            insert_task(connection, new_task)
+
+        connection.commit()
+        connection.close()
+
+        return redirect("/todo/suggestions/thanks")
+
+    connection.close()
+    return template(
+        "./templates/suggestion_handle.html",
+        no=no,
+        content=suggestion[0],
+        status=suggestion[1]
+    )
 
 
 # only admin user can edit task
