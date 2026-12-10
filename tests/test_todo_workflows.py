@@ -12,6 +12,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlencode
+from unittest.mock import patch
 from wsgiref.util import setup_testing_defaults
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -89,6 +90,26 @@ class TodoWorkflowTests(unittest.TestCase):
         after = datetime(2026, 12, 8, 2, 0, tzinfo=timezone.utc)
         self.assertEqual(get_period_start(before).isoformat(), "2026-12-07T10:00:00+08:00")
         self.assertEqual(get_period_start(after).isoformat(), "2026-12-08T10:00:00+08:00")
+
+    def test_submission_across_refresh_boundary(self):
+        class BeforeRefresh(datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return datetime(2026, 12, 8, 1, 59, 59, tzinfo=timezone.utc)
+
+        class AfterRefresh(datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return datetime(2026, 12, 8, 2, 0, tzinfo=timezone.utc)
+
+        with patch("todo_app.datetime", BeforeRefresh):
+            first = request("/todo/suggestions", "POST", {"content": "before refresh"}, self.cookies["customer1"])
+        with patch("todo_app.datetime", AfterRefresh):
+            second = request("/todo/suggestions", "POST", {"content": "after refresh"}, self.cookies["customer1"])
+        self.assertTrue(first["status"].startswith("303"))
+        self.assertTrue(second["status"].startswith("303"))
+        with sqlite3.connect("todo.db") as connection:
+            self.assertEqual(connection.execute("SELECT COUNT(*) FROM suggestions WHERE user_id=1").fetchone()[0], 2)
 
     def test_admin_routes_reject_other_users(self):
         for cookie in (None, self.cookies["customer1"]):
@@ -189,6 +210,33 @@ class TodoWorkflowTests(unittest.TestCase):
         other = request("/user/me", cookie=self.cookies["customer2"])
         self.assertIn("thank you", owner["body"])
         self.assertNotIn("thank you", other["body"])
+
+    def test_failed_task_creation_does_not_accept_suggestion(self):
+        with sqlite3.connect("todo.db") as connection:
+            connection.execute("INSERT INTO suggestions (id,user_id,content,created_at) VALUES (1,1,'failure case','2026-01-01')")
+        captured_connections = []
+
+        def fail_insert(connection, task):
+            captured_connections.append(connection)
+            raise RuntimeError("simulated failure")
+
+        with patch("todo_app.insert_task", side_effect=fail_insert):
+            response = request("/todo/suggestions/handle/1", "POST", {"content": "failure case", "status": "accepted", "feedback": ""}, self.cookies["admin"])
+        try:
+            self.assertTrue(response["status"].startswith("500"))
+            with sqlite3.connect("todo.db", timeout=0.1) as other:
+                other.execute("BEGIN IMMEDIATE")
+                other.rollback()
+        finally:
+            for connection in captured_connections:
+                try:
+                    connection.rollback()
+                    connection.close()
+                except sqlite3.ProgrammingError:
+                    pass
+        with sqlite3.connect("todo.db") as connection:
+            self.assertEqual(connection.execute("SELECT status FROM suggestions WHERE id=1").fetchone()[0], "pending")
+            self.assertEqual(connection.execute("SELECT COUNT(*) FROM todo").fetchone()[0], 0)
 
     def test_simultaneous_submissions_allow_only_one(self):
         barrier = threading.Barrier(2)

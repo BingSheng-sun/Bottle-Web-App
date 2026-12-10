@@ -234,19 +234,24 @@ def handle_suggestion(no):
 
         feedback = request.forms.get("feedback", "").strip()
 
-        cursor = connection.execute(
-                "UPDATE suggestions SET status = ?, feedback= ? WHERE id = ? AND status='pending'",
-                (new_status, feedback, no,),
-                )
-        if cursor.rowcount == 0:
+        # try to capture function error and take necessary actions to protect database
+        try:
+            cursor = connection.execute(
+                    "UPDATE suggestions SET status = ?, feedback= ? WHERE id = ? AND status='pending'",
+                    (new_status, feedback, no,),
+                    )
+            if cursor.rowcount == 0:
+                return "Suggestion has already been handled"
+
+            if new_status == "accepted":
+                insert_task(connection, new_task)
+
+            connection.commit()
+        except sqlite3.Error:
+            connection.rollback()
+            return "Failed to handle suggestion"
+        finally:
             connection.close()
-            return "Suggestion has already been handled"
-
-        if new_status == "accepted":
-            insert_task(connection, new_task)
-
-        connection.commit()
-        connection.close()
 
         return redirect("/todo/suggestions/thanks")
 
