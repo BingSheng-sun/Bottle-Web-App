@@ -267,6 +267,8 @@ def edit_item(no):
 
     if request.method == "POST":
         new_task = request.forms.get("task", "").strip()
+        article_url = request.forms.get("article_url", "").strip() or None
+
         if not new_task:
             return "Task shouldn't be empty"
 
@@ -297,8 +299,8 @@ def edit_item(no):
             completed_at = old_row[1]
 
         cursor = connection.execute(
-            "UPDATE todo SET task = ?, status = ?, completed_at = ? WHERE id = ?",
-            (new_task, new_status, completed_at, no),
+            "UPDATE todo SET task = ?, status = ?, article_url = ?, completed_at = ? WHERE id = ?",
+            (new_task, new_status, article_url, completed_at, no),
         )
         connection.commit()
         connection.close()
@@ -310,7 +312,7 @@ def edit_item(no):
 
     connection = sqlite3.connect("todo.db")
     row = connection.execute(
-        "SELECT task, status FROM todo WHERE id = ?",
+        "SELECT task, status, article_url FROM todo WHERE id = ?",
         (no,),
     ).fetchone()
     connection.close()
@@ -323,6 +325,7 @@ def edit_item(no):
         no=no,
         task=row[0],
         status=row[1],
+        article_url=row[2],
     )
 
 

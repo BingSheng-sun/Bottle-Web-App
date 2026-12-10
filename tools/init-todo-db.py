@@ -7,7 +7,11 @@ connection.execute(
         CREATE TABLE IF NOT EXISTS todo(
             id INTEGER PRIMARY KEY,
             task TEXT NOT NULL,
-            status INTEGER NOT NULL
+            status INTEGER NOT NULL,
+            created_at TEXT,
+            completed_at TEXT,
+            article_url TEXT,
+            deleted_at TEXT
         )
         """
 )
@@ -20,7 +24,8 @@ connection.execute(
             content TEXT NOT NULL,
             created_at TEXT NOT NULL,
             status TEXT NOT NULL DEFAULT 'pending'
-                CHECK (status IN ('pending', 'accepted', 'rejected'))
+                CHECK (status IN ('pending', 'accepted', 'rejected')),
+            feedback TEXT
         )
         """
         )
