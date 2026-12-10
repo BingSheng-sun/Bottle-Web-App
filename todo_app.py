@@ -2,7 +2,7 @@ import sqlite3
 from bottle import Bottle, redirect, request, response, static_file, template, abort
 from datetime import datetime, timezone
 from users_app import get_current_user
-from tools.beijing_time import get_period_start
+from tools.beijing_time import get_period_start, format_beijing_time
 
 
 todo_app = Bottle()
@@ -59,6 +59,7 @@ def todo_list():
             is_admin=is_admin,
             recent_rows=recent_rows,
             history_rows=history_rows,
+            format_beijing_time= format_beijing_time,
             )
 
 # add a new task or accepted a new task also need to insert something
@@ -118,6 +119,8 @@ def submit_suggestion():
         return redirect("/user/login")
 
     content = request.forms.get("content", "").strip()
+    if len(content) > 500:
+        return "Sorry, the content length must be less than 501 characters"
 
     if not content:
         return "Suggestion cannot be empty"
@@ -195,9 +198,9 @@ def suggestion_thanks():
 
         connection.close()
 
-        return template("./templates/suggestion_thanks.html", rows=rows, history_rows=history_rows)
+        return template("./templates/suggestion_thanks.html", rows=rows, history_rows=history_rows, format_beijing_time=format_beijing_time,)
 
-    return "Suggestion submitted"
+    return template("./templates/suggestion_success.html")
 
 # admin can handle the suggestions
 @todo_app.route("/suggestions/handle/<no:int>", method="GET")

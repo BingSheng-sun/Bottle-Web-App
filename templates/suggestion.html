@@ -10,14 +10,14 @@
 
         <form action="/todo/suggestions" method="POST">
             <label for="content">Your suggestion:</label>
-            <textarea id="content" name="content" required></textarea>
+            <textarea id="content" name="content" maxlength="500" rows="9" cols="66" required></textarea>
             <button type="submit">Send suggestion</button>
         </form>
 
         % if user[2] == "admin":
-            <a href="/todo/admin/new">Welcom to add a new task, admin.</a>
-            <a href="/todo/suggestions/thanks">Handle the suggestions.</a>
+            <p><a href="/todo/admin/new">Welcom to add a new task, admin.</a></p>
+            <p><a href="/todo/suggestions/thanks">Handle the suggestions.</a></p>
         % end
-        <a href="/todo">Back to todo list</a>
+        <p><a href="/todo">Back to todo list</a></p>
     </body>
 </html>

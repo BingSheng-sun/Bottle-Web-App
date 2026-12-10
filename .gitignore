@@ -7,3 +7,6 @@ docs/
 PROJECT_LOG.md
 tools/__pycache__
 tests/
+!tests/
+tests/*
+!tests/test_todo_workflows.py

@@ -37,12 +37,13 @@
                             </form>
                         </td>
                     % end
-                    <td>{{row[2]}}</td>
+                    <td>{{format_beijing_time(row[2])}}</td>
                 </tr>
                 % end
             </tbody>
         </table>
 
+        % if is_admin:
         <h1>Completed Tasks</h1>
         <table border="1">
             <thead>
@@ -70,11 +71,12 @@
                             </form>
                         </td>
                     % end
-                    <td>{{row[2]}}</td>
+                    <td>{{format_beijing_time(row[2])}}</td>
                 </tr>
                 % end
             </tbody>
         </table>
+        % end
 
         % if not is_admin:
         <h1>Recently Completed</h1>
@@ -82,7 +84,7 @@
             % for row in recent_rows:
             <li>
                 {{row[1]}};
-                <span>{{row[2]}}</span>
+                <span>{{format_beijing_time(row[2])}}</span>
                 % if row[3]:
                     <a href="{{row[3]}}">Read article</a>
                 % end
@@ -95,7 +97,7 @@
             % for row in history_rows:
             <li>
                 {{row[1]}};
-                <span>{{row[2]}}</span>
+                <span>{{format_beijing_time(row[2])}}</span>
                 % if row[3]:
                     <a href="{{row[3]}}">Read article</a>
                 % end

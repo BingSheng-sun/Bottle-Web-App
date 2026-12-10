@@ -8,6 +8,8 @@ from auth_utils import hash_password, verify_password
 
 import os
 
+from tools.beijing_time import format_beijing_time
+
 users_app = Bottle()
 
 # 测试代码
@@ -102,6 +104,7 @@ def me():
             "./templates/user_me.html",
             user=user,
             suggestions=suggestions,
+            format_beijing_time=format_beijing_time,
             )
 
 @users_app.route("/register", method="GET")

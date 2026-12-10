@@ -16,6 +16,15 @@ def get_period_start(now):
 
     return period_start
 
+def format_beijing_time(value):
+    if value is None or value == "":
+        return ""
+
+    utc_time = datetime.fromisoformat(value)
+    beijing_time = utc_time.astimezone(ZoneInfo("Asia/Shanghai"))
+
+    return beijing_time.strftime("%Y-%m-%d %H:%M")
+
 # period_start = get_period_start()
 
 # print("北京时间现在：", now)

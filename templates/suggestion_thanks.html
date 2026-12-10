@@ -25,7 +25,7 @@
                     <td>{{row[0]}}</td>
                     <td>{{row[1]}}</td>
                     <td>{{row[2]}}</td>
-                    <td>{{row[3]}}</td>
+                    <td>{{format_beijing_time(row[3])}}</td>
                     <td>{{row[4] or "NULL"}}</td>
                     <td>
                         <a href="/todo/suggestions/handle/{{row[0]}}" >Handle</a>
@@ -55,7 +55,7 @@
                     <td>{{row[1]}}</td>
                     <td>{{row[2]}}</td>
                     <td>{{row[3]}}</td>
-                    <td>{{row[4]}}</td>
+                    <td>{{format_beijing_time(row[4])}}</td>
                     <td>{{row[5] or "NULL"}}</td>
                 </tr>
                 % end
