@@ -1,11 +1,5 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-    <head>
-        <meta charset="UTF-8">
-        <title>Sugges a new task</title>
-    </head>
+% rebase("./templates/base.html", title='Sugges a new task', user=user)
 
-    <body>
         <h1>Suggest a new task</h1>
 
         <form action="/todo/suggestions" method="POST">
@@ -19,5 +13,3 @@
             <p><a href="/todo/suggestions/thanks">Handle the suggestions.</a></p>
         % end
         <p><a href="/todo">Back to todo list</a></p>
-    </body>
-</html>

@@ -1,11 +1,5 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-    <head>
-        <meta charset="UTF-8">
-        <title>Handle</title>
-    </head>
+% rebase("./templates/base.html", title='Handle', user=user)
 
-    <body>
         <h1>Handle: {{no}}</h1>
 
         <form action="/todo/suggestions/handle/{{no}}" method="POST">
@@ -35,5 +29,3 @@
 
             <button type="submit">Save</button>
         </form>
-    </body>
-</html>

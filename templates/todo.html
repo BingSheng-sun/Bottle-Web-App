@@ -1,12 +1,5 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-    <head>
-        <meta charset="UTF-8">
-        <title>Todo</title>
-        <link rel="stylesheet" href="/todo/static/todo.css">
-    </head>
+% rebase('./templates/base.html', title='Todo', stylesheet='/todo/static/todo.css', user=user)
 
-    <body>
         <h1>Todo List</h1>
         <a href="/todo/new">Add a new task</a>
         <table border="1">
@@ -118,5 +111,3 @@
         % if is_admin:
             <a href="/todo/suggestions/thanks">Handdle the suggestions.</a>
         % end
-    </body>
-</html>

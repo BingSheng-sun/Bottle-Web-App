@@ -52,7 +52,7 @@ def login():
 
         return redirect("/user/me")
 
-    return template("./templates/login.html")
+    return template("./templates/login.html", user=get_current_user())
 
 # logout you account
 @users_app.route("/logout", method="GET")
@@ -139,4 +139,4 @@ def register():
             connection.close()
 
         return redirect("/user/login")
-    return template("./templates/register.html")
+    return template("./templates/register.html", user=get_current_user())

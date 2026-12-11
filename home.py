@@ -1,7 +1,7 @@
 from bottle import Bottle, run, template
 
 from todo_app import todo_app
-from users_app import users_app
+from users_app import users_app, get_current_user
 
 
 app = Bottle()
@@ -10,7 +10,8 @@ app = Bottle()
 @app.route('/')
 @app.route('/index')
 def index():
-    return template('./templates/index.html')
+    user = get_current_user()
+    return template('./templates/index.html', user=user)
 
 
 app.mount('/todo', todo_app)

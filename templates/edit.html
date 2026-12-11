@@ -1,11 +1,5 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-    <head>
-        <meta charset="UTF-8">
-        <title>Edit Todo</title>
-    </head>
+% rebase("./templates/base.html", title='Edit Todo', user=user)
 
-    <body>
         <h1>Edit task {{no}}</h1>
 
         <form action="/todo/admin/edit/{{no}}" method="POST">
@@ -42,5 +36,3 @@
         </form>
 
         <p><a href="/todo/">Back to todo list</a></p>
-    </body>
-</html>

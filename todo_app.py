@@ -60,6 +60,7 @@ def todo_list():
             recent_rows=recent_rows,
             history_rows=history_rows,
             format_beijing_time= format_beijing_time,
+            user=user,
             )
 
 # add a new task or accepted a new task also need to insert something
@@ -96,7 +97,7 @@ def new_item():
 
         return redirect("/todo/")
 
-    return template('./templates/new.html')
+    return template('./templates/new.html', user=user)
 
 # when a custumer user (or the admin user) want a new article,
 # he/she can suggest a new task
@@ -198,9 +199,9 @@ def suggestion_thanks():
 
         connection.close()
 
-        return template("./templates/suggestion_thanks.html", rows=rows, history_rows=history_rows, format_beijing_time=format_beijing_time,)
+        return template("./templates/suggestion_thanks.html", rows=rows, history_rows=history_rows, format_beijing_time=format_beijing_time, user=user)
 
-    return template("./templates/suggestion_success.html")
+    return template("./templates/suggestion_success.html", user=user)
 
 # admin can handle the suggestions
 @todo_app.route("/suggestions/handle/<no:int>", method="GET")
@@ -258,6 +259,7 @@ def handle_suggestion(no):
     connection.close()
     return template(
         "./templates/suggestion_handle.html",
+        user=user,
         no=no,
         content=suggestion[0],
         status=suggestion[1]
@@ -330,6 +332,7 @@ def edit_item(no):
 
     return template(
         "./templates/edit.html",
+        user=user,
         no=no,
         task=row[0],
         status=row[1],
